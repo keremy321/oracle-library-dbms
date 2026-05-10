@@ -145,6 +145,13 @@ CREATE OR REPLACE PACKAGE pkg_library AS
         p_author_id IN book_authors.author_id%TYPE
     );
 
+    PROCEDURE delete_duplicate_records(
+        p_table_name    IN VARCHAR2,
+        p_group_columns IN VARCHAR2
+    );
+
+    PROCEDURE delete_common_duplicates;
+
     PROCEDURE delete_duplicate_authors;
 
     FUNCTION get_member_active_loan_count(
@@ -505,13 +512,62 @@ CREATE OR REPLACE PACKAGE BODY pkg_library AS
           AND author_id = p_author_id;
     END delete_book_author;
 
+    PROCEDURE delete_duplicate_records(
+        p_table_name    IN VARCHAR2,
+        p_group_columns IN VARCHAR2
+    ) AS
+        v_table_name    VARCHAR2(128);
+        v_group_columns VARCHAR2(1000);
+        v_sql           VARCHAR2(4000);
+    BEGIN
+        v_table_name := DBMS_ASSERT.SQL_OBJECT_NAME(p_table_name);
+        v_group_columns := UPPER(TRIM(p_group_columns));
+
+        IF NOT REGEXP_LIKE(v_group_columns, '^[A-Z][A-Z0-9_]*(,[ ]*[A-Z][A-Z0-9_]*)*$') THEN
+            RAISE_APPLICATION_ERROR(-20001, 'Gecersiz kolon listesi');
+        END IF;
+
+        v_sql := 'DELETE FROM ' || v_table_name ||
+                 ' WHERE ROWID NOT IN (' ||
+                 'SELECT MIN(ROWID) FROM ' || v_table_name ||
+                 ' GROUP BY ' || v_group_columns || ')';
+
+        EXECUTE IMMEDIATE v_sql;
+    END delete_duplicate_records;
+
+    PROCEDURE delete_common_duplicates AS
+    BEGIN
+        delete_duplicate_records(
+            'authors',
+            'first_name, last_name, birth_date, nationality'
+        );
+
+        delete_duplicate_records(
+            'publishers',
+            'publisher_name, email, phone, address'
+        );
+
+        delete_duplicate_records(
+            'categories',
+            'category_name, description'
+        );
+
+        delete_duplicate_records(
+            'members',
+            'first_name, last_name, email, phone, address'
+        );
+
+        delete_duplicate_records(
+            'staff',
+            'first_name, last_name, email, phone, position'
+        );
+    END delete_common_duplicates;
+
     PROCEDURE delete_duplicate_authors AS
     BEGIN
-        DELETE FROM authors
-        WHERE ROWID NOT IN (
-            SELECT MIN(ROWID)
-            FROM authors
-            GROUP BY first_name, last_name, birth_date, nationality
+        delete_duplicate_records(
+            'authors',
+            'first_name, last_name, birth_date, nationality'
         );
     END delete_duplicate_authors;
 
