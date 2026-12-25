@@ -1,45 +1,44 @@
-## Hocanın Yönergesi
+# Library Database (Oracle PL/SQL)
 
-Kütüphane Veritabanı Yönetim Sistemi
+An Oracle database for a library: members, books, physical copies, loans, reservations, fines and payments. It has 13 tables in third normal form, and one PL/SQL package handles all data changes and reports.
 
-Bütün kodların Oracle veritabanında çalıştırılması şarttır.
+Built as a group project for a university database course. The report and slides are in Turkish.
 
-1. Projenizin bir E-R diyagramını çiziniz (en az 12 tablo bulunmalıdır). Microsoft Visio veya benzeri bir yazılım aracı kullanınız.
-2. Projenizin tablo oluşturma kodlarını veriniz.
-3. Projenizin indekslerini(birincil, yabancı veya bileşik anahtarlar) oluşturan kodları geliştiriniz.
-4. Projenizin veri girişini bir PL/SQL paketten çağrılabilen bir kod aracılığı(prosedür veya fonksiyon) ile gerçekleştiriniz.
-5. Projenizin veri güncellemesini bir PL/SQL paketten çağrılabilen bir kod aracılığı(prosedür veya fonksiyon) ile gerçekleştiriniz.
-6. Projenizin veri silme işlemini bir PL/SQL paketten çağrılabilen bir kod aracılığı(prosedür veya fonksiyon) ile gerçekleştiriniz.
-7. PL/SQL tetik(trigger) yardımı ile bir tanım tablosuna veri girişi yapılırken, hareket tablosuna da veri girişini sağlayınız.
-8. Rapor alabilmek için PL/SQL yardımı ile bir çok sorgu kod parçacığı yazınız. Select deyimlerinin Where kriterine dinamik olarak kısıt yollayınız.
-9. Projenizin E-R diyagramındaki veri tabanınızın 3. normal formda olduğunuz gösteriniz.
-10. PL/SQL paketten çağrılabilen prosedür veya fonksiyon aracılığı ile tablolarda tekrar eden kayıtları siliniz.
+![ER diagram](docs/er-diagram/ER_Diagram.png)
 
-Sunumlarınızı grup olarak son dört hafta içerisinde yapabileceksiniz.
-Tüm kodları, çizimleri ve kodların Oracle'da çalıştırılma ekran çıktılarını tek bir PDF dosya içerisinde düzenleyip, 4 Mayıs 2025 23:59'a yükleyiniz. Sunumlar online olarak 4 Mayıs ve 11 Mayıs 2026'da ders saatinde gerçekleştirilecektir.
+## What's inside
 
-## Görev Dağılımı
+- **`pkg_library` package:** procedures to add, update and delete records, return loans, and remove duplicate rows
+- **Reports with optional filters** for books, loans and fines
+- **Functions** for a member's active loan count and total unpaid fines
+- **Trigger:** adding a book copy automatically writes a row to the movement history
+- Primary, foreign, unique and check constraints, plus indexes and sequences
 
-| Kişi | Sorumluluk |
-| --- | --- |
-| Kerem | Veritabanı tasarımı, tablo ilişkilerinin belirlenmesi, E-R diyagramlarının hazırlanması ve 3. normal form açıklamaları |
-| Ahmed | Oracle tablo oluşturma kodları, primary key, foreign key, unique key, check constraint ve indeks kodları |
-| Salih | PL/SQL paketleri, prosedür/fonksiyonlar, veri ekleme, güncelleme, silme, tekrar eden kayıtları temizleme ve trigger işlemleri |
-| Ahmet | Proje raporu, Oracle çalışma ekran çıktılarının düzenlenmesi, rapor sorgularının belgelenmesi ve final PDF dosyasının hazırlanması |
+## Run it
 
-## Klasör Yapısı
+You need an Oracle database and SQL*Plus or SQL Developer. From the `sql` folder:
 
-| Klasör | İşlevi |
-| --- | --- |
-| `docs/` | E-R diyagramı, 3NF açıklaması, tablo/ilişki notları ve final rapor taslağı burada tutulur. Kerem'in tasarım çıktıları ve Ahmet'in rapor dokümanları bu klasörde toplanır. |
-| `sql/` | Oracle üzerinde çalıştırılacak SQL ve PL/SQL dosyaları burada tutulur. Tablo oluşturma, constraint/index kodları, package, procedure, function, trigger ve rapor sorguları bu klasörde yer alır. |
-| `screenshots/` | Kodların Oracle'da çalıştığını gösteren ekran görüntüleri burada saklanır. Bu görseller final PDF raporuna eklenecektir. |
+```sql
+@00_run.sql
+@06_demo_test_outputs.sql
+```
 
-## Çalışma Sırası
+The first script creates everything. The second is optional: it adds sample data and prints the results.
 
-1. Kerem, en az 12 tablo içeren veritabanı tasarımını ve E-R diyagramını hazırlar.
-2. Ahmed, tasarıma göre tablo oluşturma ve anahtar/indeks SQL kodlarını yazar.
-3. Salih, veri ekleme, güncelleme, silme, trigger ve tekrar eden kayıt temizleme işlemleri için PL/SQL paketlerini geliştirir.
-4. Ahmet, SQL/PLSQL çıktılarının ekran görüntülerini ve açıklamalarını rapora ekler.
-5. Grup birlikte Oracle üzerinde tüm kodları çalıştırıp sonuçları kontrol eder.
-6. Son aşamada tüm kodlar, diyagramlar, açıklamalar ve ekran görüntüleri tek PDF dosyasında birleştirilir.
+## Files
+
+| Path | Contents |
+|---|---|
+| `sql/` | Numbered scripts, in the order they run |
+| `docs/tables/TABLES.md` | Columns, types and keys of every table (Turkish) |
+| `docs/er-diagram/` | ER diagram as PNG and draw.io |
+| `docs/*.pdf` | Project report and presentation (Turkish) |
+
+## Team
+
+| Member | Work |
+|---|---|
+| Kerem | Database design, ER diagram, normalization |
+| Ahmed | Tables, keys, constraints and indexes |
+| Salih | PL/SQL package, trigger, duplicate cleanup |
+| Ahmet | Report and test output documentation |
